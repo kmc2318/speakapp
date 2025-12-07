@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speak for Teams MVP - Job Missions</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* 画面遷移のアニメーション */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* スマホ画面のシミュレーション枠 */
+        body {
+            background-color: #e5e7eb; /* グレーの背景 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: sans-serif;
+        }
+        #app-frame {
+            width: 100%;
+            max-width: 390px;
+            height: 844px; /* iPhoneサイズ */
+            background-color: #f8fafc;
+            border-radius: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border: 8px solid #0f172a; /* スマホのベゼル */
+        }
+        /* スクロールエリア */
+        .scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        .scroll-area::-webkit-scrollbar {
+            display: none;
+        }
+        
+        /* 横スクロールのバー非表示 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-frame">
+        
+        <div class="h-8 bg-white flex justify-between items-center px-6 text-[10px] font-bold text-slate-900 select-none z-50">
+            <span>9:41</span>
+            <div class="flex gap-1">
+                <i data-lucide="signal" class="w-3 h-3"></i>
+                <i data-lucide="wifi" class="w-3 h-3"></i>
+                <i data-lucide="battery" class="w-3 h-3"></i>
+            </div>
+        </div>
+
+        <div id="screen-login" class="flex-1 flex flex-col p-8 bg-white fade-in">
+            <div class="flex-1 flex flex-col items-center justify-center space-y-6">
+                <div class="w-24 h-24 bg-blue-600 rounded-3xl flex items-center justify-center shadow-lg shadow-blue-200 rotate-3">
+                    <i data-lucide="briefcase" class="text-white w-12 h-12"></i>
+                </div>
+                <div class="text-center">
+                    <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Speak Teams</h1>
+                    <p class="text-slate-500 mt-2 font-medium">Workplace English Habit</p>
+                </div>
+            </div>
+
+            <div class="space-y-4 mb-8">
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                    <p class="text-xs font-bold text-slate-400 mb-2 uppercase">Login as Employee</p>
+                    <input type="email" value="employee@acme.inc" class="w-full px-4 py-3 bg-white rounded-xl border border-slate-200 mb-2 text-sm text-slate-700" readonly>
+                    <button onclick="goTo('home')" class="w-full bg-blue-600 text-white font-bold text-lg py-3 rounded-xl shadow-lg shadow-blue-200 active:scale-95 transition-transform flex justify-center items-center">
+                        Log In
+                    </button>
+                </div>
+
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink-0 mx-4 text-slate-300 text-xs">OR</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <button onclick="goTo('admin')" class="w-full bg-slate-800 text-white font-bold py-3 rounded-xl shadow-lg active:scale-95 transition-transform flex justify-center items-center gap-2">
+                    <i data-lucide="shield" class="w-4 h-4"></i> 管理者としてログイン
+                </button>
+            </div>
+            
+            <p class="text-center text-[10px] text-slate-400">Ver 1.0.2 MVP Demo</p>
+        </div>
+
+        <div id="main-app-wrapper" class="hidden flex-col h-full bg-slate-50 relative">
+            
+            <header class="px-6 py-4 flex justify-between items-center bg-white sticky top-0 z-40 shadow-sm">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                        <i data-lucide="briefcase" class="text-white w-4 h-4"></i>
+                    </div>
+                    <span class="font-bold text-slate-800 tracking-tight">Speak Teams</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 relative">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                        <span class="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+                    </div>
+                    <button onclick="goTo('login')" class="flex flex-col items-center justify-center text-slate-400 hover:text-red-500 transition px-2">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                        <span class="text-[8px] font-bold uppercase mt-0.5">Exit</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="scroll-area relative">
+                
+                <div id="screen-home" class="p-6 space-y-6 fade-in">
+                    <div class="flex justify-between items-end px-1">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-800">Hello, Tanaka 👋</h2>
+                            <p class="text-xs text-slate-400 font-medium">Sales Team • Level A1</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-yellow-400 opacity-10 rounded-full -mr-8 -mt-8"></div>
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Next Level</span>
+                                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                    A2 Low <span class="text-xs font-normal text-slate-400">Intermediate</span>
+                                </h3>
+                            </div>
+                            <div class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-[10px] font-bold">
+                                +20% Rewards
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+                                <span>Team Readiness</span>
+                                <span>100%</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div class="bg-yellow-400 h-2 rounded-full" style="width: 100%"></div>
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-2">
+                                <i data-lucide="check-circle" class="w-3 h-3 inline mr-1 text-emerald-500"></i>
+                                全員が学習要件を満たしました！
+                            </p>
+                        </div>
+
+                        <button onclick="goTo('test')" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-sm shadow-lg flex items-center justify-center gap-2 hover:bg-slate-800 transition">
+                            <i data-lucide="file-text" class="w-4 h-4"></i> レベルアップテストを受ける
+                        </button>
+                    </div>
+
+                    <div onclick="goTo('mission')" class="cursor-pointer transition hover:scale-[1.02]">
+                        <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-[1.6rem] p-6 text-white relative overflow-hidden shadow-xl shadow-blue-200">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-10 -mt-10"></div>
+                            <div class="relative z-10">
+                                <span class="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] font-bold tracking-wider border border-white/10 mb-4 inline-block">
+                                    WEEKLY CHALLENGE
+                                </span>
+                                <h3 class="text-2xl font-bold leading-tight mb-2">
+                                    Workplace<br>Missions
+                                </h3>
+                                <p class="text-blue-100 text-xs mb-6 opacity-90">
+                                    チームの絆を深めるミッションと、<br>実務に活きる職種別ミッションに挑戦しよう！
+                                </p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex -space-x-2">
+                                        <div class="w-8 h-8 rounded-full border-2 border-indigo-600 bg-blue-400 flex items-center justify-center text-[10px]">TS</div>
+                                        <div class="w-8 h-8 rounded-full border-2 border-indigo-600 bg-green-400 flex items-center justify-center text-[10px]">Mk</div>
+                                        <div class="w-8 h-8 rounded-full border-2 border-indigo-600 bg-indigo-900 text-white flex items-center justify-center text-[10px]">+12</div>
+                                    </div>
+                                    <button class="bg-white text-blue-700 w-10 h-10 rounded-full flex items-center justify-center shadow-lg">
+                                        <i data-lucide="arrow-right" class="w-5 h-5 ml-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div onclick="goTo('team')" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 h-32 flex flex-col justify-between cursor-pointer">
+                            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                <i data-lucide="users" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-slate-400 text-[10px] font-bold uppercase">Team Progress</p>
+                                <div class="flex items-end gap-1 mt-1">
+                                    <span class="text-2xl font-bold text-slate-800">68</span>
+                                    <span class="text-sm text-slate-400 font-medium mb-1">%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2">
+                                    <div class="bg-emerald-500 h-1.5 rounded-full" style="width: 68%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div onclick="goTo('reward')" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 h-32 flex flex-col justify-between cursor-pointer">
+                            <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center">
+                                <i data-lucide="gift" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-slate-400 text-[10px] font-bold uppercase">My Points</p>
+                                <div class="flex items-end gap-1 mt-1">
+                                    <span class="text-2xl font-bold text-slate-800">450</span>
+                                    <span class="text-sm text-slate-400 font-medium mb-1">pt</span>
+                                </div>
+                                <p class="text-[10px] text-orange-500 font-medium mt-1">Reward available!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="screen-mission" class="hidden bg-slate-50 min-h-full fade-in relative">
+                    <div class="h-40 bg-slate-900 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-blue-500 opacity-20 rounded-full -mr-20 -mt-20"></div>
+                        <button onclick="goTo('home')" class="absolute top-4 left-6 text-white/90 hover:text-white flex items-center gap-1 z-10">
+                            <i data-lucide="arrow-left" class="w-5 h-5"></i> Back
+                        </button>
+                        <div class="absolute bottom-10 left-6 right-6 text-white">
+                            <h2 class="text-2xl font-bold leading-tight">Weekly Missions</h2>
+                            <p class="text-xs text-slate-400 mt-1">今週の課題をクリアしてポイントゲット！</p>
+                        </div>
+                    </div>
+
+                    <div class="px-5 pb-20 -mt-6 relative z-10 space-y-6">
+                        
+                        <div>
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="bg-indigo-100 text-indigo-700 p-1 rounded-md"><i data-lucide="heart-handshake" class="w-4 h-4"></i></span>
+                                <h3 class="font-bold text-slate-800 text-sm">Team Building (Common)</h3>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <span class="text-[10px] font-bold text-indigo-500 uppercase tracking-wider mb-1 block">Ice Breaker</span>
+                                        <h4 class="font-bold text-slate-900 mb-2">Team Member Quiz</h4>
+                                        <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                                            チームメンバーの「意外な一面」を英語で聞き出し、クイズ形式で共有しましょう。
+                                        </p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-indigo-50 rounded-full flex items-center justify-center shrink-0">
+                                        <span class="text-2xl">🤝</span>
+                                    </div>
+                                </div>
+                                <button class="w-full py-2.5 rounded-xl border-2 border-indigo-100 text-indigo-600 text-xs font-bold hover:bg-indigo-50 transition">
+                                    Start Activity
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="bg-emerald-100 text-emerald-700 p-1 rounded-md"><i data-lucide="briefcase" class="w-4 h-4"></i></span>
+                                    <h3 class="font-bold text-slate-800 text-sm">Job Skills</h3>
+                                </div>
+                                <span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">実務直結</span>
+                            </div>
+
+                            <div class="flex gap-2 overflow-x-auto pb-2 no-scrollbar mb-2">
+                                <button onclick="switchJobTab('sales')" id="tab-job-sales" class="job-tab px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-slate-800 text-white shadow-md transition-all">
+                                    Sales 営業
+                                </button>
+                                <button onclick="switchJobTab('eng')" id="tab-job-eng" class="job-tab px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-500 border border-slate-200">
+                                    Engineer
+                                </button>
+                                <button onclick="switchJobTab('mkt')" id="tab-job-mkt" class="job-tab px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-500 border border-slate-200">
+                                    Marketing
+                                </button>
+                                <button onclick="switchJobTab('design')" id="tab-job-design" class="job-tab px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-500 border border-slate-200">
+                                    Designer
+                                </button>
+                            </div>
+
+                            <div id="job-missions-container" class="space-y-3 min-h-[200px]">
+                                </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div id="screen-team" class="hidden p-6 fade-in">
+                    <h2 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                        <i data-lucide="users" class="text-blue-600 w-6 h-6"></i> Sales Team (A1)
+                    </h2>
+                    <div class="bg-slate-900 text-white p-6 rounded-2xl mb-8 shadow-xl flex justify-between items-center">
+                        <div>
+                            <p class="text-slate-400 text-[10px] font-bold uppercase mb-1">Weekly Goal</p>
+                            <p class="text-4xl font-bold">82%</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-slate-400 text-[10px] font-bold uppercase mb-1">Total Points</p>
+                            <p class="text-xl font-bold text-amber-400">12,450</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4 p-4 bg-white border border-slate-100 rounded-xl shadow-sm">
+                            <div class="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center font-bold text-xs">TS</div>
+                            <div class="flex-1">
+                                <div class="flex justify-between mb-2"><span class="font-bold text-sm">Tanaka. S</span><span class="text-xs text-emerald-500 font-bold">100%</span></div>
+                                <div class="bg-slate-100 h-2 rounded-full"><div class="bg-emerald-500 h-2 rounded-full" style="width: 100%"></div></div>
+                            </div>
+                            <i data-lucide="check-circle" class="text-emerald-500 w-5 h-5"></i>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 bg-white border border-slate-100 rounded-xl shadow-sm">
+                            <div class="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs">SK</div>
+                            <div class="flex-1">
+                                <div class="flex justify-between mb-2"><span class="font-bold text-sm">Sato. K</span><span class="text-xs text-amber-500 font-bold">60%</span></div>
+                                <div class="bg-slate-100 h-2 rounded-full"><div class="bg-amber-400 h-2 rounded-full" style="width: 60%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="screen-reward" class="hidden p-6 fade-in">
+                    <div class="flex justify-between items-end mb-8">
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="gift" class="text-pink-500 w-6 h-6"></i> Rewards
+                        </h2>
+                        <div class="text-right bg-slate-800 text-white px-4 py-2 rounded-xl">
+                            <p class="text-[10px] text-slate-400 font-bold uppercase">Balance</p>
+                            <p class="text-lg font-bold">450 <span class="text-xs font-normal">pt</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6 bg-yellow-50 border border-yellow-200 p-4 rounded-xl flex items-center gap-3">
+                        <i data-lucide="lock" class="text-yellow-500 w-5 h-5"></i>
+                        <div>
+                            <p class="text-xs font-bold text-yellow-800">Next Level (A2) Unlocks:</p>
+                            <p class="text-[10px] text-yellow-600">Premium Coffee, Movie Tickets (+20% value)</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white border border-slate-100 rounded-2xl p-4 flex flex-col items-center text-center">
+                            <div class="text-3xl mb-2">☕</div>
+                            <h3 class="font-bold text-slate-800 text-xs mb-1">Cafe Ticket</h3>
+                            <p class="text-xs text-slate-400 mb-3">250 pt</p>
+                            <button class="w-full py-2 bg-slate-900 text-white text-[10px] font-bold rounded-lg">Redeem</button>
+                        </div>
+                        <div class="bg-white border border-slate-100 rounded-2xl p-4 flex flex-col items-center text-center">
+                            <div class="text-3xl mb-2">🍪</div>
+                            <h3 class="font-bold text-slate-800 text-xs mb-1">Snack Pass</h3>
+                            <p class="text-xs text-slate-400 mb-3">100 pt</p>
+                            <button class="w-full py-2 bg-slate-900 text-white text-[10px] font-bold rounded-lg">Redeem</button>
+                        </div>
+                    </div>
+                    <div class="mt-8 bg-gradient-to-r from-amber-400 to-orange-500 rounded-2xl p-6 text-white relative overflow-hidden">
+                        <div class="relative z-10 flex justify-between items-center">
+                            <div>
+                                <span class="bg-black/20 px-2 py-0.5 rounded text-[10px] font-bold mb-1 inline-block">TEAM GOAL</span>
+                                <h4 class="font-bold text-lg">Lunch with CEO</h4>
+                            </div>
+                            <i data-lucide="trophy" class="w-8 h-8 text-yellow-100"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="screen-test" class="hidden bg-white min-h-full pb-8 fade-in relative">
+                    <div class="bg-slate-900 text-white p-6 sticky top-0 z-10">
+                        <div class="flex items-center gap-2 mb-2">
+                            <button onclick="goTo('home')"><i data-lucide="x" class="w-5 h-5"></i></button>
+                            <span class="font-bold text-lg">Level Up Test</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-400 text-xs">
+                            <span>A1 &rarr; A2 Low</span>
+                            <span>•</span>
+                            <span>Time Limit: 20 min</span>
+                        </div>
+                    </div>
+
+                    <div class="p-6 space-y-6">
+                        <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                            <h3 class="font-bold text-blue-900 text-sm mb-2 flex items-center gap-2">
+                                <i data-lucide="info" class="w-4 h-4"></i> About this Test
+                            </h3>
+                            <p class="text-xs text-blue-700 leading-relaxed">
+                                このテストはTOEIC® Bridge及び英検3級相当の問題をベースに構成されています。ビジネスシーンでの基礎的なコミュニケーション能力を測定します。
+                            </p>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h3 class="font-bold text-slate-800 border-b pb-2">Sections</h3>
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-xs font-bold">1</div>
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-800">Listening</p>
+                                        <p class="text-[10px] text-slate-500">Short conversations</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-bold text-slate-400">10 Qs</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-xs font-bold">2</div>
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-800">Reading</p>
+                                        <p class="text-[10px] text-slate-500">Email comprehension</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-bold text-slate-400">10 Qs</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-8">
+                            <button onclick="alert('テスト開始！(デモ)')" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-200 active:scale-95 transition-transform">
+                                Start Test
+                            </button>
+                            <p class="text-center text-[10px] text-slate-400 mt-4">Passing Score: 80%</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <nav class="bg-white/90 backdrop-blur-md border-t border-slate-200 px-6 flex justify-between items-center h-[80px] pb-4">
+                <button onclick="goTo('home')" id="tab-home" class="flex flex-col items-center gap-1 w-16 text-blue-600">
+                    <i data-lucide="home" class="w-6 h-6"></i>
+                    <span class="text-[10px] font-bold">Home</span>
+                </button>
+                <button onclick="goTo('team')" id="tab-team" class="flex flex-col items-center gap-1 w-16 text-slate-400 hover:text-slate-600">
+                    <i data-lucide="users" class="w-6 h-6"></i>
+                    <span class="text-[10px] font-bold">Team</span>
+                </button>
+                <button onclick="goTo('reward')" id="tab-reward" class="flex flex-col items-center gap-1 w-16 text-slate-400 hover:text-slate-600">
+                    <i data-lucide="gift" class="w-6 h-6"></i>
+                    <span class="text-[10px] font-bold">Rewards</span>
+                </button>
+            </nav>
+        </div>
+
+        <div id="screen-admin" class="hidden flex-col h-full bg-slate-100 fade-in">
+            <header class="bg-slate-900 text-white px-5 py-4 flex justify-between items-center shadow-lg sticky top-0 z-50">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="layout-dashboard" class="text-emerald-400 w-5 h-5"></i>
+                    <div>
+                        <span class="font-bold text-sm block">Company Overview</span>
+                        <span class="text-[10px] text-slate-400 block">Acme Inc.</span>
+                    </div>
+                </div>
+                <button onclick="goTo('login')" class="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-full text-xs transition">
+                    <i data-lucide="log-out" class="w-3 h-3"></i> Exit
+                </button>
+            </header>
+            
+            <div class="scroll-area p-5 space-y-6">
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Total Active</p>
+                        <div class="flex items-end gap-2">
+                            <span class="text-2xl font-bold text-slate-800">94%</span>
+                            <span class="text-[10px] text-emerald-500 font-bold mb-1">↑ 12%</span>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Total Hours</p>
+                        <span class="text-2xl font-bold text-slate-800">128<span class="text-sm">h</span></span>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-slate-800 mb-3 flex items-center justify-between">
+                        <span>Team Status</span>
+                        <button class="text-[10px] text-blue-600 font-medium">View All</button>
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Sales Team</h4>
+                                    <div class="flex items-center gap-2 mt-1">
+                                        <span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-[10px] font-bold">A1 Beginner</span>
+                                        <span class="text-[10px] text-slate-400 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> 45h studied</span>
+                                    </div>
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs">S</div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-500 mb-1">
+                                    <span>Progress to A2</span>
+                                    <span class="font-bold text-blue-600">85%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-1.5 rounded-full">
+                                    <div class="bg-blue-500 h-1.5 rounded-full" style="width: 85%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Marketing Team</h4>
+                                    <div class="flex items-center gap-2 mt-1">
+                                        <span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-bold">A2 Low</span>
+                                        <span class="text-[10px] text-slate-400 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> 62h studied</span>
+                                    </div>
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-xs">M</div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-500 mb-1">
+                                    <span>Progress to A2</span>
+                                    <span class="font-bold text-purple-600">42%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-1.5 rounded-full">
+                                    <div class="bg-purple-500 h-1.5 rounded-full" style="width: 42%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Engineering Team</h4>
+                                    <div class="flex items-center gap-2 mt-1">
+                                        <span class="bg-amber-100 text-amber-700 px-2 py-0.5 rounded text-[10px] font-bold">A2 High</span>
+                                        <span class="text-[10px] text-slate-400 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> 89h studied</span>
+                                    </div>
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xs">E</div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-500 mb-1">
+                                    <span>Progress to B1</span>
+                                    <span class="font-bold text-amber-600">92%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-1.5 rounded-full">
+                                    <div class="bg-amber-500 h-1.5 rounded-full" style="width: 92%"></div>
+                                </div>
+                            </div>
+                            <div class="mt-3 flex gap-2">
+                                <span class="bg-red-100 text-red-600 text-[10px] px-2 py-1 rounded font-bold">⚠ Test Due Soon</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-800 mb-4 text-sm">Level Distribution</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="text-[10px] font-bold w-12 text-slate-500">A1</span>
+                            <div class="flex-1 bg-slate-100 h-3 rounded-full">
+                                <div class="bg-blue-500 h-3 rounded-full" style="width: 30%"></div>
+                            </div>
+                            <span class="text-[10px] font-bold text-slate-600">30%</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-[10px] font-bold w-12 text-slate-500">A2 Low</span>
+                            <div class="flex-1 bg-slate-100 h-3 rounded-full">
+                                <div class="bg-purple-500 h-3 rounded-full" style="width: 45%"></div>
+                            </div>
+                            <span class="text-[10px] font-bold text-slate-600">45%</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-[10px] font-bold w-12 text-slate-500">A2 High</span>
+                            <div class="flex-1 bg-slate-100 h-3 rounded-full">
+                                <div class="bg-amber-500 h-3 rounded-full" style="width: 25%"></div>
+                            </div>
+                            <span class="text-[10px] font-bold text-slate-600">25%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 画面IDのリスト
+        const screens = ['screen-login', 'screen-home', 'screen-mission', 'screen-team', 'screen-reward', 'screen-admin', 'screen-test'];
+        
+        // 職種別ミッションデータ
+        const jobMissions = {
+            'sales': [
+                {
+                    title: "30-Sec Pitch",
+                    desc: "自社商品を30秒で魅力的に紹介しよう",
+                    icon: "mic",
+                    color: "border-blue-500",
+                    bg: "bg-blue-50",
+                    btnText: "Record Pitch"
+                },
+                {
+                    title: "Email Greeting",
+                    desc: "新規顧客向けの丁寧な挨拶文を作成",
+                    icon: "mail",
+                    color: "border-blue-500",
+                    bg: "bg-white",
+                    btnText: "Draft Email"
+                },
+                {
+                    title: "Global Manners",
+                    desc: "海外クライアントとの会議でのNGマナー調査",
+                    icon: "globe",
+                    color: "border-blue-500",
+                    bg: "bg-white",
+                    btnText: "Read Article"
+                }
+            ],
+            'eng': [
+                {
+                    title: "Bug Report",
+                    desc: "発生したエラーを英語で簡潔に報告",
+                    icon: "bug",
+                    color: "border-purple-500",
+                    bg: "bg-purple-50",
+                    btnText: "Write Report"
+                },
+                {
+                    title: "Tech Stack",
+                    desc: "自分の使用技術を英語で説明する",
+                    icon: "code",
+                    color: "border-purple-500",
+                    bg: "bg-white",
+                    btnText: "Start Speaking"
+                },
+                {
+                    title: "Read Docs",
+                    desc: "Stripe APIドキュメントの概要を要約",
+                    icon: "file-text",
+                    color: "border-purple-500",
+                    bg: "bg-white",
+                    btnText: "Summarize"
+                }
+            ],
+            'mkt': [
+                {
+                    title: "Ad Analysis",
+                    desc: "Nikeの最新キャンペーンのメッセージを分析",
+                    icon: "megaphone",
+                    color: "border-pink-500",
+                    bg: "bg-pink-50",
+                    btnText: "Analyze"
+                },
+                {
+                    title: "Persona",
+                    desc: "ターゲットユーザーのペルソナを英語で定義",
+                    icon: "user-circle",
+                    color: "border-pink-500",
+                    bg: "bg-white",
+                    btnText: "Create Profile"
+                }
+            ],
+            'design': [
+                {
+                    title: "UI Trends",
+                    desc: "2024年の海外UIトレンドを3つ挙げる",
+                    icon: "pen-tool",
+                    color: "border-orange-500",
+                    bg: "bg-orange-50",
+                    btnText: "Research"
+                },
+                {
+                    title: "Figma Tips",
+                    desc: "英語のFigmaチュートリアル動画を要約",
+                    icon: "video",
+                    color: "border-orange-500",
+                    bg: "bg-white",
+                    btnText: "Watch & Note"
+                }
+            ]
+        };
+
+        // 画面切り替え
+        function goTo(screenName) {
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+
+            const mainApp = document.getElementById('main-app-wrapper');
+            if (['home', 'mission', 'team', 'reward', 'test'].includes(screenName)) {
+                mainApp.classList.remove('hidden');
+                mainApp.classList.add('flex');
+            } else {
+                mainApp.classList.add('hidden');
+                mainApp.classList.remove('flex');
+            }
+
+            const targetId = 'screen-' + screenName;
+            const targetEl = document.getElementById(targetId);
+            if(targetEl) {
+                targetEl.classList.remove('hidden');
+                if (screenName === 'login' || screenName === 'admin') {
+                    targetEl.classList.add('flex');
+                } else {
+                    targetEl.classList.add('block');
+                }
+            }
+
+            if(['home', 'team', 'reward'].includes(screenName) || (screenName === 'mission' || screenName === 'test')) {
+                updateTabs(screenName);
+            }
+            
+            // ミッション画面初期ロード時はSalesを表示
+            if(screenName === 'mission' && document.getElementById('job-missions-container').innerHTML === "") {
+                switchJobTab('sales');
+            }
+
+            lucide.createIcons();
+        }
+
+        // タブ切り替え
+        function updateTabs(activeScreen) {
+            const tabs = ['home', 'team', 'reward'];
+            const nav = document.querySelector('nav');
+            
+            if(activeScreen === 'test') {
+                nav.classList.add('hidden');
+                return;
+            } else {
+                nav.classList.remove('hidden');
+            }
+
+            tabs.forEach(t => {
+                const btn = document.getElementById('tab-' + t);
+                if(!btn) return;
+                let isSelect = (t === activeScreen);
+                if(activeScreen === 'mission' && t === 'home') isSelect = true;
+
+                if (isSelect) {
+                    btn.classList.remove('text-slate-400');
+                    btn.classList.add('text-blue-600');
+                } else {
+                    btn.classList.add('text-slate-400');
+                    btn.classList.remove('text-blue-600');
+                }
+            });
+        }
+
+        // 職種ミッション切り替え
+        function switchJobTab(job) {
+            // タブスタイルのリセット
+            document.querySelectorAll('.job-tab').forEach(btn => {
+                btn.classList.remove('bg-slate-800', 'text-white', 'shadow-md');
+                btn.classList.add('bg-white', 'text-slate-500', 'border', 'border-slate-200');
+            });
+            
+            // 選択したタブのアクティブ化
+            const activeBtn = document.getElementById('tab-job-' + job);
+            if(activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-slate-500', 'border', 'border-slate-200');
+                activeBtn.classList.add('bg-slate-800', 'text-white', 'shadow-md');
+            }
+
+            // コンテンツの描画
+            const container = document.getElementById('job-missions-container');
+            const missions = jobMissions[job] || [];
+            
+            let html = '';
+            missions.forEach(m => {
+                html += `
+                <div class="bg-white p-4 rounded-xl border-l-4 ${m.color} shadow-sm ${m.bg} flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-white border border-slate-100 flex items-center justify-center text-slate-600">
+                            <i data-lucide="${m.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">${m.title}</h4>
+                            <p class="text-[10px] text-slate-500">${m.desc}</p>
+                        </div>
+                    </div>
+                    <button class="text-[10px] font-bold bg-white border border-slate-200 px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">
+                        ${m.btnText}
+                    </button>
+                </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        // 初期化
+        lucide.createIcons();
+    </script>
+</body>
+</html>
